@@ -22,6 +22,9 @@ https://github.com/conor-is-my-name/n8n-autoscaling
 - `max_places` (optional): Maximum number of results to return
 - `lang` (optional, default "en"): Language code for results
 - `headless` (optional, default true): Run browser in headless mode
+- `proxy_server` (optional): Proxy server URL (e.g., "http://proxy.example.com:8080")
+- `proxy_username` (optional): Proxy authentication username
+- `proxy_password` (optional): Proxy authentication password
 
 ### GET `/scrape-get`
 Alternative GET endpoint with same functionality
@@ -53,6 +56,37 @@ or
 curl "http://gmaps_scraper_api_service:8001/scrape-get?query=hotels%20in%2098392&max_places=10&lang=en&headless=true"
 ```
 
+### Using with Proxy
+
+**With Proxy (no authentication):**
+```bash
+curl "http://localhost:8001/scrape-get?query=hotels%20in%2098392&max_places=10&proxy_server=http://proxy.example.com:8080"
+```
+
+**With Proxy (authenticated):**
+```bash
+curl "http://localhost:8001/scrape-get?query=hotels%20in%2098392&max_places=10&proxy_server=http://proxy.example.com:8080&proxy_username=myuser&proxy_password=mypass"
+```
+
+**POST Request with Proxy:**
+```bash
+curl -X GET "http://localhost:8001/scrape" \
+-H "Content-Type: application/json" \
+-d '{
+  "query": "hotels in 98392",
+  "max_places": 10,
+  "lang": "en",
+  "headless": true,
+  "proxy_server": "http://proxy.example.com:8080",
+  "proxy_username": "myuser",
+  "proxy_password": "mypass"
+}'
+```
+
+**Supported Proxy Protocols:**
+- HTTP: `http://proxy.example.com:8080`
+- HTTPS: `https://proxy.example.com:8080`
+- SOCKS5: `socks5://proxy.example.com:1080`
 
 ## Running the Service
 
@@ -83,3 +117,4 @@ or for docker:
 - For production use, consider adding authentication
 - The scraping process may take several seconds to minutes depending on the number of results
 - Results format depends on the underlying scraper implementation
+- **Proxy Support**: Use proxies to avoid rate limiting, distribute requests across multiple IPs, and prevent blocking from Google. Proxy parameters are optional and won't affect scraping if not provided.

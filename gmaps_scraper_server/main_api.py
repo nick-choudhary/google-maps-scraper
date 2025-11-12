@@ -27,12 +27,16 @@ async def run_scrape(
     query: str = Query(..., description="The search query for Google Maps (e.g., 'restaurants in New York')"),
     max_places: Optional[int] = Query(None, description="Maximum number of places to scrape. Scrapes all found if None."),
     lang: str = Query("en", description="Language code for Google Maps results (e.g., 'en', 'es')."),
-    headless: bool = Query(True, description="Run the browser in headless mode (no UI). Set to false for debugging locally.")
+    headless: bool = Query(True, description="Run the browser in headless mode (no UI). Set to false for debugging locally."),
+    proxy_server: Optional[str] = Query(None, description="Proxy server URL (e.g., 'http://proxy.example.com:8080'). Optional."),
+    proxy_username: Optional[str] = Query(None, description="Proxy authentication username. Optional."),
+    proxy_password: Optional[str] = Query(None, description="Proxy authentication password. Optional.")
 ):
     """
     Triggers the Google Maps scraping process for the given query.
     """
-    logging.info(f"Received scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}")
+    proxy_info = f", proxy: {proxy_server}" if proxy_server else ""
+    logging.info(f"Received scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}{proxy_info}")
     try:
         # Run the potentially long-running scraping task with timeout
         # Note: For production, consider running this in a background task queue (e.g., Celery)
@@ -42,7 +46,10 @@ async def run_scrape(
                 query=query,
                 max_places=max_places,
                 lang=lang,
-                headless=headless
+                headless=headless,
+                proxy_server=proxy_server,
+                proxy_username=proxy_username,
+                proxy_password=proxy_password
             ),
             timeout=300  # 5 minutes timeout
         )
@@ -64,12 +71,16 @@ async def run_scrape_get(
     query: str = Query(..., description="The search query for Google Maps (e.g., 'restaurants in New York')"),
     max_places: Optional[int] = Query(None, description="Maximum number of places to scrape. Scrapes all found if None."),
     lang: str = Query("en", description="Language code for Google Maps results (e.g., 'en', 'es')."),
-    headless: bool = Query(True, description="Run the browser in headless mode (no UI). Set to false for debugging locally.")
+    headless: bool = Query(True, description="Run the browser in headless mode (no UI). Set to false for debugging locally."),
+    proxy_server: Optional[str] = Query(None, description="Proxy server URL (e.g., 'http://proxy.example.com:8080'). Optional."),
+    proxy_username: Optional[str] = Query(None, description="Proxy authentication username. Optional."),
+    proxy_password: Optional[str] = Query(None, description="Proxy authentication password. Optional.")
 ):
     """
     Triggers the Google Maps scraping process for the given query via GET request.
     """
-    logging.info(f"Received GET scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}")
+    proxy_info = f", proxy: {proxy_server}" if proxy_server else ""
+    logging.info(f"Received GET scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}{proxy_info}")
     try:
         # Run the potentially long-running scraping task with timeout
         # Note: For production, consider running this in a background task queue (e.g., Celery)
@@ -79,7 +90,10 @@ async def run_scrape_get(
                 query=query,
                 max_places=max_places,
                 lang=lang,
-                headless=headless
+                headless=headless,
+                proxy_server=proxy_server,
+                proxy_username=proxy_username,
+                proxy_password=proxy_password
             ),
             timeout=300  # 5 minutes timeout
         )

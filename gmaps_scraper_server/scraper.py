@@ -22,7 +22,7 @@ def create_search_url(query, lang="en", geo_coordinates=None, zoom=None):
     return BASE_URL + "?" + urlencode(params)
 
 # --- Main Scraping Logic ---
-async def scrape_google_maps(query, max_places=None, lang="en", headless=True): # Added async
+async def scrape_google_maps(query, max_places=None, lang="en", headless=True, proxy_server=None, proxy_username=None, proxy_password=None): # Added async
     """
     Scrapes Google Maps for places based on a query.
 
@@ -31,6 +31,9 @@ async def scrape_google_maps(query, max_places=None, lang="en", headless=True): 
         max_places (int, optional): Maximum number of places to scrape. Defaults to None (scrape all found).
         lang (str, optional): Language code for Google Maps (e.g., 'en', 'es'). Defaults to "en".
         headless (bool, optional): Whether to run the browser in headless mode. Defaults to True.
+        proxy_server (str, optional): Proxy server URL (e.g., "http://proxy.example.com:8080"). Defaults to None.
+        proxy_username (str, optional): Proxy authentication username. Defaults to None.
+        proxy_password (str, optional): Proxy authentication password. Defaults to None.
 
     Returns:
         list: A list of dictionaries, each containing details for a scraped place.
@@ -43,14 +46,27 @@ async def scrape_google_maps(query, max_places=None, lang="en", headless=True): 
 
     async with async_playwright() as p: # Changed to async
         try:
-            browser = await p.chromium.launch(
-                headless=headless,
-                args=[
+            # Configure proxy settings if provided
+            launch_options = {
+                "headless": headless,
+                "args": [
                     '--disable-dev-shm-usage',  # Use /tmp instead of /dev/shm for shared memory
                     '--no-sandbox',  # Required for running in Docker
                     '--disable-setuid-sandbox',
                 ]
-            ) # Added await
+            }
+
+            # Add proxy configuration if proxy_server is provided
+            if proxy_server:
+                proxy_config = {"server": proxy_server}
+                if proxy_username:
+                    proxy_config["username"] = proxy_username
+                if proxy_password:
+                    proxy_config["password"] = proxy_password
+                launch_options["proxy"] = proxy_config
+                print(f"Using proxy server: {proxy_server}")
+
+            browser = await p.chromium.launch(**launch_options) # Added await
             context = await browser.new_context( # Added await
                 user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
                 java_script_enabled=True,
