@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Query
 from typing import Optional, List, Dict, Any
 import logging
 import asyncio
+import os
 
 # Import the scraper function (adjust path if necessary)
 try:
@@ -15,6 +16,14 @@ except ImportError:
 
 # Configure basic logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+# Read proxy configuration from environment variables
+PROXY_SERVER = os.getenv('PROXY_SERVER', None)
+PROXY_USERNAME = os.getenv('PROXY_USERNAME', None)
+PROXY_PASSWORD = os.getenv('PROXY_PASSWORD', None)
+
+if PROXY_SERVER:
+    logging.info(f"Proxy configured from environment: {PROXY_SERVER}")
 
 app = FastAPI(
     title="Google Maps Scraper API",
@@ -35,7 +44,12 @@ async def run_scrape(
     """
     Triggers the Google Maps scraping process for the given query.
     """
-    proxy_info = f", proxy: {proxy_server}" if proxy_server else ""
+    # Use environment variables as defaults if not provided in request
+    effective_proxy_server = proxy_server or PROXY_SERVER
+    effective_proxy_username = proxy_username or PROXY_USERNAME
+    effective_proxy_password = proxy_password or PROXY_PASSWORD
+
+    proxy_info = f", proxy: {effective_proxy_server}" if effective_proxy_server else ""
     logging.info(f"Received scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}{proxy_info}")
     try:
         # Run the potentially long-running scraping task with timeout
@@ -47,9 +61,9 @@ async def run_scrape(
                 max_places=max_places,
                 lang=lang,
                 headless=headless,
-                proxy_server=proxy_server,
-                proxy_username=proxy_username,
-                proxy_password=proxy_password
+                proxy_server=effective_proxy_server,
+                proxy_username=effective_proxy_username,
+                proxy_password=effective_proxy_password
             ),
             timeout=300  # 5 minutes timeout
         )
@@ -79,7 +93,12 @@ async def run_scrape_get(
     """
     Triggers the Google Maps scraping process for the given query via GET request.
     """
-    proxy_info = f", proxy: {proxy_server}" if proxy_server else ""
+    # Use environment variables as defaults if not provided in request
+    effective_proxy_server = proxy_server or PROXY_SERVER
+    effective_proxy_username = proxy_username or PROXY_USERNAME
+    effective_proxy_password = proxy_password or PROXY_PASSWORD
+
+    proxy_info = f", proxy: {effective_proxy_server}" if effective_proxy_server else ""
     logging.info(f"Received GET scrape request for query: '{query}', max_places: {max_places}, lang: {lang}, headless: {headless}{proxy_info}")
     try:
         # Run the potentially long-running scraping task with timeout
@@ -91,9 +110,9 @@ async def run_scrape_get(
                 max_places=max_places,
                 lang=lang,
                 headless=headless,
-                proxy_server=proxy_server,
-                proxy_username=proxy_username,
-                proxy_password=proxy_password
+                proxy_server=effective_proxy_server,
+                proxy_username=effective_proxy_username,
+                proxy_password=effective_proxy_password
             ),
             timeout=300  # 5 minutes timeout
         )

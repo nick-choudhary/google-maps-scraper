@@ -88,11 +88,85 @@ curl -X GET "http://localhost:8001/scrape" \
 - HTTPS: `https://proxy.example.com:8080`
 - SOCKS5: `socks5://proxy.example.com:1080`
 
+## Proxy Configuration
+
+You can configure proxy settings in three ways (in order of precedence):
+
+1. **Per-Request (API Parameters)** - Highest priority
+   - Pass `proxy_server`, `proxy_username`, `proxy_password` with each API request
+   - Useful for rotating proxies or different proxies for different queries
+
+2. **Environment Variables (Docker/.env)** - Recommended for production
+   - Set `PROXY_SERVER`, `PROXY_USERNAME`, `PROXY_PASSWORD` in `.env` file
+   - Applies to all requests automatically
+   - Can still be overridden per-request
+
+3. **No Proxy (Default)** - Direct connection
+   - If no proxy is configured, requests go directly to Google Maps
+
+### Environment Variable Setup
+
+```bash
+# Create .env file from example
+cp .env.example .env
+
+# Edit with your proxy settings
+nano .env
+```
+
+Example `.env`:
+```bash
+PROXY_SERVER=http://your-proxy.com:8080
+PROXY_USERNAME=your_username
+PROXY_PASSWORD=your_password
+```
+
 ## Running the Service
 
-### Docker
+### Docker (Recommended)
+
+#### Basic Setup
 ```bash
+# Create network (first time only)
+docker network create shark
+
+# Build and run
 docker-compose up --build
+```
+
+#### With Proxy Configuration (via .env file)
+
+For production deployments, it's easier to configure proxy settings via environment variables:
+
+1. **Copy the example environment file:**
+```bash
+cp .env.example .env
+```
+
+2. **Edit `.env` and configure your proxy:**
+```bash
+# Example .env content
+PROXY_SERVER=http://proxy.example.com:8080
+PROXY_USERNAME=myusername
+PROXY_PASSWORD=mypassword
+```
+
+3. **Start the service:**
+```bash
+docker-compose up -d
+```
+
+The proxy configuration will automatically apply to all scraping requests!
+
+#### Alternative: Direct Environment Variables
+
+You can also set environment variables directly in `docker-compose.yml`:
+
+```yaml
+environment:
+  - PROXY_SERVER=http://proxy.example.com:8080
+  - PROXY_USERNAME=myusername
+  - PROXY_PASSWORD=mypassword
 ```
 
 ### Local Development
@@ -101,7 +175,14 @@ docker-compose up --build
 pip install -r requirements.txt
 ```
 
-2. Run the API:
+2. (Optional) Configure proxy via environment variables:
+```bash
+export PROXY_SERVER=http://proxy.example.com:8080
+export PROXY_USERNAME=myusername
+export PROXY_PASSWORD=mypassword
+```
+
+3. Run the API:
 ```bash
 uvicorn gmaps_scraper_server.main_api:app --reload
 ```
